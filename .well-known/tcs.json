@@ -1,0 +1,29 @@
+{
+  "schemaVersion": "tcs.repo/v1",
+  "id": "json-crack",
+  "modulePath": "deploy/takoform-edge-v1",
+  "kind": "worker",
+  "surface": "service",
+  "provider": "edge",
+  "category": "developer",
+  "tags": [
+    "developer",
+    "json",
+    "visualization",
+    "diagrams"
+  ],
+  "suggestedName": "json-crack",
+  "name": {
+    "ja": "JSON Crack",
+    "en": "JSON Crack"
+  },
+  "description": {
+    "ja": "JSON、YAML、XML、CSV などの構造化データをインタラクティブなグラフ図へ即座に可視化・検索・型生成できるオープンソースの開発者ツールです。",
+    "en": "An open-source developer tool that transforms JSON, YAML, XML, and CSV data into interactive graphs with search, formatting, and schema generation."
+  },
+  "badge": {
+    "ja": "すぐ試せる",
+    "en": "Quick start"
+  },
+  "iconUrl": "apps/www/public/assets/512.png"
+}
