@@ -18,7 +18,7 @@ export const SecureInfo = () => {
         size="32"
         style={{
           position: "absolute",
-          bottom: "14px",
+          top: "12px",
           right: "14px",
           zIndex: 3,
           backdropFilter: "blur(12px)",

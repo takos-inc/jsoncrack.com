@@ -60,6 +60,28 @@ export const GraphView = ({ isWidget = false }: GraphProps) => {
   const json = useJson(state => state.json);
   const setVisible = useModal(state => state.setVisible);
   const jsonCrackRef = React.useRef<JSONCrackRef>(null);
+  const panel = React.useRef<HTMLDivElement>(null);
+
+  React.useEffect(() => {
+    if (isWidget || !panel.current) return;
+    let width = panel.current.clientWidth;
+    let frame: number | undefined;
+    const observer = new ResizeObserver(([entry]) => {
+      const next = Math.round(entry.contentRect.width);
+      // Keep a user's zoom when only the software keyboard or browser bar moves.
+      if (next > 0 && next !== width) {
+        width = next;
+        // Wait for the canvas to apply its new viewport before measuring its nodes.
+        if (frame !== undefined) cancelAnimationFrame(frame);
+        frame = requestAnimationFrame(() => jsonCrackRef.current?.centerView());
+      }
+    });
+    observer.observe(panel.current);
+    return () => {
+      observer.disconnect();
+      if (frame !== undefined) cancelAnimationFrame(frame);
+    };
+  }, [isWidget]);
 
   React.useEffect(() => {
     setJsonCrackRef(jsonCrackRef);
@@ -87,7 +109,7 @@ export const GraphView = ({ isWidget = false }: GraphProps) => {
   const maxVisibleNodes = Number.isFinite(SUPPORTED_LIMIT) ? SUPPORTED_LIMIT : 1500;
 
   return (
-    <Box pos="relative" h="100%" w="100%">
+    <Box ref={panel} pos="relative" h="100%" w="100%" style={{ container: "graph / inline-size" }}>
       {!isWidget && <SecureInfo />}
       {!isWidget && <OpenInToDiagram />}
       {!isWidget && <Toolbar />}

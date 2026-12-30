@@ -514,31 +514,42 @@ export const JSONCrack = forwardRef<JSONCrackRef, JSONCrackProps>(
       };
     }, [visibleNodes, visibleEdges, viewPort, findCollapseButton]);
 
-    // Auto-fit on initial load / new data. Gated on `paneWidth`/`paneHeight`
-    // as deps: `onLayoutChange` batches the pane-size state updates with
-    // `setLoading(false)` in the same commit, so by the time this effect
-    // runs the svg has its final width/height attributes and reaflow has
-    // finished reconciling. A single rAF then lets paint catch up before
-    // measurement.
+    // A split pane can finish resizing after the first layout notification.
+    // Wait for the canvas and its parent to agree before the first visible fit.
     useEffect(() => {
       if (initialFitDone) return;
       if (!centerOnLayout) {
         setInitialFitDone(true);
         return;
       }
-      if (!viewPort || visibleNodes.length === 0 || loading) return;
-      if (!layoutSizeRef.current) return;
+      if (!viewPort || visibleNodes.length === 0 || loading || !layoutSizeRef.current) return;
 
-      let cancelled = false;
-      const rafId = window.requestAnimationFrame(() => {
-        if (cancelled) return;
-        fitGraphToViewPort(viewPort, containerRef.current, layoutSizeRef.current);
+      let frame: number;
+      let previous: DOMRect | undefined;
+      let attempts = 0;
+      const fit = () => {
+        const container = containerRef.current;
+        if (!container) return;
+        const rect = container.querySelector(".jsoncrack-canvas svg > g")?.getBoundingClientRect();
+        const stable =
+          previous &&
+          rect &&
+          rect.width > 0 &&
+          rect.height > 0 &&
+          rect.width === previous.width &&
+          rect.height === previous.height &&
+          rect.x === previous.x &&
+          rect.y === previous.y;
+        if (!stable && ++attempts < 6) {
+          previous = rect;
+          frame = requestAnimationFrame(fit);
+          return;
+        }
+        fitGraphToViewPort(viewPort, container, layoutSizeRef.current);
         setInitialFitDone(true);
-      });
-      return () => {
-        cancelled = true;
-        window.cancelAnimationFrame(rafId);
       };
+      frame = requestAnimationFrame(fit);
+      return () => cancelAnimationFrame(frame);
     }, [viewPort, visibleNodes, loading, centerOnLayout, initialFitDone, paneWidth, paneHeight]);
 
     // Stable render factories so reaflow doesn't re-key nodes/edges on every parent render.

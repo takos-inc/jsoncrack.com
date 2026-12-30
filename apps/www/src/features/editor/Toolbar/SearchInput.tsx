@@ -58,6 +58,7 @@ export const SearchInput = ({ onClose }: SearchInputProps) => {
         type="search"
         size="xs"
         id="search-node"
+        miw={0}
         flex={1}
         value={value}
         onChange={e => setValue(e.currentTarget.value)}

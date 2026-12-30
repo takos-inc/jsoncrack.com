@@ -56,6 +56,8 @@ const StyledToolbarDock = styled.div`
   left: 50%;
   transform: translateX(-50%);
   z-index: 3;
+  width: max-content;
+  max-width: calc(100% - 12px);
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -65,7 +67,8 @@ const StyledToolbarDock = styled.div`
 const StyledSearchBar = styled.div`
   ${glassSurface}
   padding: 6px 8px;
-  min-width: 360px;
+  width: min(360px, 100%);
+  max-width: 100%;
 `;
 
 const StyledToolbar = styled.div`
@@ -73,6 +76,26 @@ const StyledToolbar = styled.div`
   display: flex;
   align-items: center;
   padding: 5px;
+  max-width: 100%;
+
+  @container graph (max-width: 420px) {
+    padding: 4px;
+
+    & > div {
+      gap: 0 !important;
+      width: 100%;
+    }
+
+    button {
+      min-width: 0;
+      width: clamp(27px, 10.25cqw, 39px);
+      height: 36px;
+    }
+
+    [role="separator"] {
+      display: none;
+    }
+  }
 
   [data-mantine-divider] {
     border-color: ${({ theme }) =>

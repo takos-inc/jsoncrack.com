@@ -14,7 +14,7 @@ const editorOptions: EditorProps["options"] = {
   placeholder: "Start typing...",
 };
 
-const TextEditor = () => {
+const TextEditor = ({ compact }: { compact: boolean }) => {
   const contents = useFile(state => state.contents);
   const setContents = useFile(state => state.setContents);
   const setError = useFile(state => state.setError);
@@ -72,7 +72,9 @@ const TextEditor = () => {
           language={fileType}
           theme={theme}
           value={contents}
-          options={editorOptions}
+          options={
+            compact ? { ...editorOptions, wordWrap: "on", lineNumbersMinChars: 2 } : editorOptions
+          }
           onMount={handleMount}
           onValidate={errors => setError(errors[0]?.message || "")}
           onChange={contents => setContents({ contents, skipUpdate: true })}
@@ -88,7 +90,8 @@ export default TextEditor;
 const StyledEditorWrapper = styled.div`
   display: flex;
   flex-direction: column;
-  height: 100%;
+  flex: 1;
+  min-height: 0;
   user-select: none;
 `;
 

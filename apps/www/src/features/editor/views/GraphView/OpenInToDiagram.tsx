@@ -18,6 +18,16 @@ const StyledLink = styled.a`
     transform 0.15s ease,
     box-shadow 0.15s ease;
 
+  @container graph (max-width: 820px) {
+    top: 10px;
+    left: 10px;
+    bottom: auto;
+
+    && img {
+      height: 28px;
+    }
+  }
+
   &:hover {
     transform: translateY(-1px);
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.16);

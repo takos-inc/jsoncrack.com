@@ -6,7 +6,7 @@ import useFile from "../../../store/useFile";
 import { useModal } from "../../../store/useModal";
 import { StyledToolElement } from "./styles";
 
-export const FileMenu = () => {
+export const FileMenu = ({ compact }: { compact: boolean }) => {
   const setVisible = useModal(state => state.setVisible);
   const getContents = useFile(state => state.getContents);
   const getFormat = useFile(state => state.getFormat);
@@ -35,6 +35,27 @@ export const FileMenu = () => {
       <Menu.Dropdown>
         <Menu.Item onClick={() => setVisible("ImportModal", true)}>Import</Menu.Item>
         <Menu.Item onClick={handleSave}>Export</Menu.Item>
+        {compact && (
+          <>
+            <Menu.Divider />
+            <Menu.Item
+              component="a"
+              href="https://github.com/AykutSarac/jsoncrack.com"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              GitHub
+            </Menu.Item>
+            <Menu.Item
+              component="a"
+              href="https://chromewebstore.google.com/detail/json-crack/hbaeglefdflnhodchjiaphmheaojikhh"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Chrome extension
+            </Menu.Item>
+          </>
+        )}
       </Menu.Dropdown>
     </Menu>
   );

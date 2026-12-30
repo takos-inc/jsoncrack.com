@@ -22,9 +22,7 @@ const StyledBottomBar = styled.div`
   z-index: 2;
   flex-shrink: 0;
 
-  @media screen and (max-width: 320px) {
-    display: none;
-  }
+  container-type: inline-size;
 `;
 
 const StyledLeft = styled.div`
@@ -32,8 +30,10 @@ const StyledLeft = styled.div`
   align-items: center;
   gap: 0;
 
-  @media screen and (max-width: 480px) {
-    display: none;
+  @container (max-width: 420px) {
+    .control-label {
+      display: none;
+    }
   }
 `;
 
@@ -65,6 +65,11 @@ const StyledBottomBarItem = styled.button<{ $bg?: string }>`
   transition:
     background-color 120ms ease,
     color 120ms ease;
+
+  @media (max-width: 800px) {
+    min-width: 36px;
+    height: 34px;
+  }
 
   &:hover:not(&:disabled) {
     background-color: ${({ theme }) =>
@@ -131,18 +136,28 @@ export const BottomBar = () => {
           )}
         </StyledBottomBarItem>
         <StyledBottomBarItem
+          aria-label="Live Transform"
+          title="Live Transform"
+          aria-pressed={liveTransformEnabled}
           onClick={() => {
             toggleLiveTransform(!liveTransformEnabled);
             gaEvent("toggle_live_transform");
           }}
         >
           {liveTransformEnabled ? <VscSync /> : <VscSyncIgnored />}
-          <Text fz="xs">Live Transform</Text>
+          <Text className="control-label" fz="xs">
+            Live Transform
+          </Text>
         </StyledBottomBarItem>
         {!liveTransformEnabled && (
-          <StyledBottomBarItem onClick={() => setContents({})} disabled={!!error}>
+          <StyledBottomBarItem
+            aria-label="Click to Transform"
+            title="Click to Transform"
+            onClick={() => setContents({})}
+            disabled={!!error}
+          >
             <VscRunAll />
-            Click to Transform
+            <span className="control-label">Click to Transform</span>
           </StyledBottomBarItem>
         )}
       </StyledLeft>

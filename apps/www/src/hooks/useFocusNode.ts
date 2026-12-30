@@ -35,7 +35,7 @@ export const useFocusNode = () => {
     }
 
     if (!viewPort || !debouncedValue) return;
-    const matchedNodes: NodeListOf<Element> = searchQuery(`span[data-key*='${debouncedValue}' i]`);
+    const matchedNodes = searchQuery(`span[data-key*='${CSS.escape(debouncedValue)}' i]`);
     const matchedNode: Element | null = matchedNodes[selectedNode] || null;
 
     cleanupHighlight();

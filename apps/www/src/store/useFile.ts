@@ -64,13 +64,20 @@ const isURL = (value: string) => {
   );
 };
 
-const debouncedUpdateJson = debounce((value: unknown) => {
-  useJson.getState().setJson(JSON.stringify(value, null, 2));
+let contentRevision = 0;
+const debouncedUpdateJson = debounce((value: unknown, revision: number) => {
+  if (revision === contentRevision) useJson.getState().setJson(JSON.stringify(value, null, 2));
 }, 400);
+
+const getConversionError = (error: unknown, from: FileFormat, to: FileFormat) => {
+  const reason = error instanceof Error ? error.message : String(error);
+  return `Could not convert ${from.toUpperCase()} to ${to.toUpperCase()}: ${reason}`;
+};
 
 const useFile = create<FileStates & JsonActions>()((set, get) => ({
   ...initialStates,
   clear: () => {
+    contentRevision += 1;
     set({ contents: "" });
     useJson.getState().clear();
   },
@@ -84,41 +91,63 @@ const useFile = create<FileStates & JsonActions>()((set, get) => ({
   getFormat: () => get().format,
   getHasChanges: () => get().hasChanges,
   setFormat: async format => {
+    const prevFormat = get().format;
+    if (format === prevFormat) return;
+    const revision = ++contentRevision;
+    const previousContents = get().contents;
+
     try {
-      const prevFormat = get().format;
-
-      set({ format });
-      const contentJson = await contentToJson(get().contents, prevFormat);
+      if (previousContents === "") {
+        get().setContents({ contents: "", format });
+        return;
+      }
+      const contentJson = await contentToJson(previousContents, prevFormat);
       const jsonContent = await jsonToContent(JSON.stringify(contentJson, null, 2), format);
+      if (!jsonContent.trim()) throw new Error("The conversion produced no text.");
 
-      get().setContents({ contents: jsonContent });
-    } catch {
-      get().clear();
-      console.warn("The content was unable to be converted, so it was cleared instead.");
+      if (revision !== contentRevision) return;
+
+      get().setContents({ contents: jsonContent, format });
+    } catch (error) {
+      if (revision !== contentRevision) return;
+
+      set({ error: getConversionError(error, prevFormat, format) });
     }
   },
   setContents: async ({ contents, hasChanges = true, skipUpdate = false, format }) => {
+    const revision = ++contentRevision;
+    const nextContents = contents ?? get().contents;
+    const nextFormat = format ?? get().format;
+
     try {
       set({
-        ...(contents && { contents }),
+        contents: nextContents,
         error: null,
         hasChanges,
-        format: format ?? get().format,
+        format: nextFormat,
       });
 
       const isFetchURL = window.location.href.includes("?");
-      const json = await contentToJson(get().contents, get().format);
-
-      if (!useConfig.getState().liveTransformEnabled && skipUpdate) return;
-
-      if (get().hasChanges && contents && contents.length < 80_000 && !isIframe() && !isFetchURL) {
-        sessionStorage.setItem("content", contents);
-        sessionStorage.setItem("format", get().format);
-        set({ hasChanges: true });
+      if (hasChanges && contents !== undefined && !isIframe() && !isFetchURL) {
+        try {
+          if (contents.length < 80_000) {
+            sessionStorage.setItem("content", contents);
+            sessionStorage.setItem("format", nextFormat);
+          } else {
+            sessionStorage.removeItem("content");
+            sessionStorage.removeItem("format");
+          }
+        } catch {
+          // Storage may be disabled. Keep the in-memory editor and graph working.
+        }
       }
 
-      debouncedUpdateJson(json);
+      const json = await contentToJson(nextContents, nextFormat);
+      if (revision !== contentRevision) return;
+      if (!useConfig.getState().liveTransformEnabled && skipUpdate) return;
+      debouncedUpdateJson(json, revision);
     } catch (error: any) {
+      if (revision !== contentRevision) return;
       if (error?.mark?.snippet) return set({ error: error.mark.snippet });
       if (error?.message) set({ error: error.message });
       useJson.setState({ loading: false });
@@ -127,16 +156,25 @@ const useFile = create<FileStates & JsonActions>()((set, get) => ({
   setError: error => set({ error }),
   setHasChanges: hasChanges => set({ hasChanges }),
   fetchUrl: async url => {
+    const revision = ++contentRevision;
+
     try {
       const res = await fetch(url);
+      if (!res.ok) throw new Error(`Could not load document (HTTP ${res.status}).`);
       const json = await res.json();
       const jsonStr = JSON.stringify(json, null, 2);
 
+      if (revision !== contentRevision) return;
+
       get().setContents({ contents: jsonStr });
       return useJson.setState({ json: jsonStr, loading: false });
-    } catch {
-      get().clear();
-      toast.error("Failed to fetch document from URL!");
+    } catch (error) {
+      if (revision === contentRevision) {
+        set({
+          error: error instanceof Error ? error.message : "Failed to fetch document from URL.",
+        });
+        toast.error("Failed to fetch document from URL!");
+      }
     }
   },
   checkEditorSession: (url, widget) => {
@@ -145,12 +183,18 @@ const useFile = create<FileStates & JsonActions>()((set, get) => ({
     }
 
     let contents = defaultJson;
-    const sessionContent = sessionStorage.getItem("content") as string | null;
-    const format = sessionStorage.getItem("format") as FileFormat | null;
-    if (sessionContent && !widget) contents = sessionContent;
-
-    if (format) set({ format });
-    get().setContents({ contents, hasChanges: false });
+    let format = FileFormat.JSON;
+    if (!widget && !isIframe() && !window.location.href.includes("?")) {
+      try {
+        const draft = sessionStorage.getItem("content");
+        const type = sessionStorage.getItem("format") as FileFormat | null;
+        if (draft !== null) contents = draft;
+        if (type && Object.values(FileFormat).includes(type)) format = type;
+      } catch {
+        // Keep the sample document when session storage is unavailable.
+      }
+    }
+    get().setContents({ contents, format, hasChanges: false });
   },
 }));
 

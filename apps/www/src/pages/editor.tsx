@@ -4,6 +4,7 @@ import Head from "next/head";
 import { useRouter } from "next/router";
 import { Tooltip, useMantineColorScheme } from "@mantine/core";
 import "@mantine/dropzone/styles.css";
+import { useMediaQuery } from "@mantine/hooks";
 import styled, { ThemeProvider } from "styled-components";
 import { Allotment } from "allotment";
 import "allotment/dist/style.css";
@@ -33,17 +34,15 @@ export const StyledPageWrapper = styled.div`
   display: flex;
   flex-direction: column;
   height: 100vh;
+  height: 100dvh;
   width: 100%;
-
-  @media only screen and (max-width: 320px) {
-    height: 100vh;
-  }
 `;
 
 export const StyledEditorWrapper = styled.div`
   position: relative;
   width: 100%;
   height: 100%;
+  min-height: 0;
   overflow: hidden;
 `;
 
@@ -51,10 +50,6 @@ export const StyledEditor = styled(Allotment)`
   position: relative !important;
   display: flex;
   background: ${({ theme }) => theme.BACKGROUND_SECONDARY};
-
-  @media only screen and (max-width: 320px) {
-    height: 100vh;
-  }
 `;
 
 const StyledTextEditor = styled.div`
@@ -101,6 +96,7 @@ const LiveEditor = dynamic(() => import("../features/editor/LiveEditor"), {
 
 const EditorPage = () => {
   const { query, isReady } = useRouter();
+  const stacked = useMediaQuery("(max-width: 800px)");
   const { setColorScheme } = useMantineColorScheme();
   const checkEditorSession = useFile(state => state.checkEditorSession);
   const darkmodeEnabled = useConfig(state => state.darkmodeEnabled);
@@ -137,21 +133,26 @@ const EditorPage = () => {
         <EditorChoiceModal />
         <StyledEditorWrapper>
           <StyledPageWrapper>
-            <Toolbar />
+            <Toolbar compact={stacked} />
             <StyledEditorWrapper>
-              <StyledEditor proportionalLayout={false}>
+              {/* Allotment picks the split orientation when it mounts. */}
+              <StyledEditor
+                key={stacked ? "stack" : "split"}
+                vertical={stacked}
+                proportionalLayout={stacked}
+              >
                 <Allotment.Pane
-                  preferredSize={450}
-                  minSize={fullscreen ? 0 : 300}
+                  preferredSize={stacked ? "44%" : 450}
+                  minSize={fullscreen ? 0 : stacked ? 116 : 300}
                   maxSize={800}
                   visible={!fullscreen}
                 >
                   <StyledTextEditor>
                     <BottomBar />
-                    <TextEditor />
+                    <TextEditor compact={stacked} />
                   </StyledTextEditor>
                 </Allotment.Pane>
-                <Allotment.Pane minSize={0}>
+                <Allotment.Pane minSize={stacked ? 132 : 0}>
                   <LiveEditor />
                 </Allotment.Pane>
               </StyledEditor>

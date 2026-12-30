@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Flex, Group } from "@mantine/core";
+import { Group } from "@mantine/core";
 import styled from "styled-components";
 import toast from "react-hot-toast";
 import { AiOutlineFullscreen } from "react-icons/ai";
@@ -26,13 +26,20 @@ const StyledTools = styled.div`
   z-index: 36;
   border-bottom: 1px solid ${({ theme }) => theme.SILVER_DARK};
 
-  @media only screen and (max-width: 320px) {
-    display: none;
+  flex-shrink: 0;
+
+  @media (max-width: 520px) {
+    padding: 4px 8px;
+    button {
+      min-height: 36px;
+    }
   }
 `;
 
 function fullscreenBrowser() {
-  if (!document.fullscreenElement) {
+  if (!document.fullscreenEnabled) {
+    toast.error("Fullscreen is unavailable in this browser.");
+  } else if (!document.fullscreenElement) {
     document.documentElement.requestFullscreen().catch(() => {
       toast.error("Unable to enter fullscreen mode.");
     });
@@ -41,35 +48,39 @@ function fullscreenBrowser() {
   }
 }
 
-export const Toolbar = () => {
+export const Toolbar = ({ compact }: { compact: boolean }) => {
   return (
     <StyledTools>
-      <Group gap="xs" justify="left" w="100%" style={{ flexWrap: "nowrap" }}>
-        <StyledToolElement title="JSON Crack">
-          <Flex gap="xs" align="center" justify="center">
-            <JSONCrackLogo fontSize="14px" hideLogo />
-          </Flex>
-        </StyledToolElement>
-        <FileMenu />
+      <Group gap={compact ? 2 : "xs"} wrap="nowrap">
+        <JSONCrackLogo
+          fontSize={compact ? "1.35rem" : "14px"}
+          hideLogo={!compact}
+          hideText={compact}
+        />
+        <FileMenu compact={compact} />
         <ViewMenu />
         <ToolsMenu />
       </Group>
-      <Group gap="xs" justify="right" w="100%" style={{ flexWrap: "nowrap" }}>
+      <Group gap={compact ? 2 : "xs"} wrap="nowrap">
         <ThemeToggle />
-        <Link
-          href="https://chromewebstore.google.com/detail/json-crack/hbaeglefdflnhodchjiaphmheaojikhh"
-          rel="noopener"
-          target="_blank"
-        >
-          <StyledToolElement title="Get Chrome Extension">
-            <FaChrome size="20" />
-          </StyledToolElement>
-        </Link>
-        <Link href="https://github.com/AykutSarac/jsoncrack.com" rel="noopener" target="_blank">
-          <StyledToolElement title="GitHub">
-            <FaGithub size="20" />
-          </StyledToolElement>
-        </Link>
+        {!compact && (
+          <>
+            <Link
+              href="https://chromewebstore.google.com/detail/json-crack/hbaeglefdflnhodchjiaphmheaojikhh"
+              rel="noopener"
+              target="_blank"
+            >
+              <StyledToolElement title="Get Chrome Extension">
+                <FaChrome size="20" />
+              </StyledToolElement>
+            </Link>
+            <Link href="https://github.com/AykutSarac/jsoncrack.com" rel="noopener" target="_blank">
+              <StyledToolElement title="GitHub">
+                <FaGithub size="20" />
+              </StyledToolElement>
+            </Link>
+          </>
+        )}
         <StyledToolElement title="Fullscreen" onClick={fullscreenBrowser}>
           <AiOutlineFullscreen size="20" />
         </StyledToolElement>
