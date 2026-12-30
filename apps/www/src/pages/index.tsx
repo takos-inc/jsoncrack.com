@@ -30,6 +30,9 @@ export const HomePage = (props: InferGetStaticPropsType<typeof getStaticProps>) 
 export default HomePage;
 
 export const getStaticProps = (async () => {
+  if (process.env.NEXT_PUBLIC_DISABLE_EXTERNAL_MODE === "true") {
+    return { props: { stars: 0 } };
+  }
   try {
     const res = await fetch("https://api.github.com/repos/AykutSarac/jsoncrack.com");
     const data = await res.json();

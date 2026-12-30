@@ -7,8 +7,9 @@ const withBundleAnalyzer = require("@next/bundle-analyzer")({
  */
 const config = {
   output: "export",
+  transpilePackages: ["monaco-editor"],
   reactStrictMode: false,
-  productionBrowserSourceMaps: true,
+  productionBrowserSourceMaps: process.env.NEXT_PUBLIC_DISABLE_EXTERNAL_MODE !== "true",
   compiler: {
     styledComponents: true,
   },
@@ -19,12 +20,20 @@ const config = {
       },
     },
   },
-  webpack: (config, { isServer }) => {
+  webpack: (config, { isServer, webpack }) => {
     config.resolve.fallback = { fs: false };
     config.output.webassemblyModuleFilename = "static/wasm/[modulehash].wasm";
     config.experiments = { asyncWebAssembly: true, layers: true };
 
     if (!isServer) {
+      // Monaco's ESM tree includes a separate snapshot of DOMPurify. Use
+      // our locked dependency for that import as well as the application.
+      config.plugins.push(
+        new webpack.NormalModuleReplacementPlugin(
+          /^\.\/dompurify\/dompurify\.js$/,
+          require.resolve("dompurify")
+        )
+      );
       config.output.environment = { ...config.output.environment, asyncFunction: true };
     }
 

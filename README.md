@@ -148,6 +148,21 @@ pnpm build
 pnpm lint
 ```
 
+### Self-hosted static site
+
+Use Node.js 24 and the pnpm version declared in `package.json`. These commands build the local graph renderer, fonts, editor and its workers for the static site.
+
+```sh
+pnpm --filter 'www...' install --frozen-lockfile --ignore-scripts
+pnpm --filter jsoncrack-react build
+pnpm --filter www lint
+NEXT_PUBLIC_DISABLE_EXTERNAL_MODE=true pnpm --filter www build
+```
+
+Serve `apps/www/out` from the site root. Map `/editor` to `editor.html` and `/docs` to `docs.html` before falling back to `index.html`. This build links to the external examples. Opening the editor and the documentation works offline once the assets are available. Following an external link, requesting a remote document or choosing an external service still uses the network.
+
+The `deploy/takoform-edge-v2` module pins a static manifest. For an update, verify the exported files, stage the public assets and their license notices, then generate the manifest against the immutable asset commit. Pin its URL and SHA-256 from a separate manifest commit. Keep the previous deployment available until the new editor, schema checks and graph rendering have been verified.
+
 ### Debug VS Code Extension
 
 1. Open repository root in VS Code.

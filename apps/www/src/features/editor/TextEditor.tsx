@@ -1,15 +1,9 @@
 import React, { useCallback } from "react";
 import { LoadingOverlay } from "@mantine/core";
 import styled from "styled-components";
-import Editor, { type EditorProps, loader, type OnMount, useMonaco } from "@monaco-editor/react";
 import useConfig from "../../store/useConfig";
 import useFile from "../../store/useFile";
-
-loader.config({
-  paths: {
-    vs: "https://unpkg.com/monaco-editor@0.55.1/min/vs",
-  },
-});
+import Editor, { type EditorProps, jsonDefaults, type OnMount } from "./monaco";
 
 const editorOptions: EditorProps["options"] = {
   tabSize: 2,
@@ -21,7 +15,6 @@ const editorOptions: EditorProps["options"] = {
 };
 
 const TextEditor = () => {
-  const monaco = useMonaco();
   const contents = useFile(state => state.contents);
   const setContents = useFile(state => state.setContents);
   const setError = useFile(state => state.setError);
@@ -29,12 +22,8 @@ const TextEditor = () => {
   const getHasChanges = useFile(state => state.getHasChanges);
   const theme = useConfig(state => (state.darkmodeEnabled ? "vs-dark" : "light"));
   const fileType = useFile(state => state.format);
-  const jsonDefaults = (monaco?.languages as any)?.json?.jsonDefaults as
-    { setDiagnosticsOptions: (options: unknown) => void } | undefined;
 
   React.useEffect(() => {
-    if (!jsonDefaults) return;
-
     jsonDefaults.setDiagnosticsOptions({
       validate: true,
       allowComments: true,
@@ -49,7 +38,7 @@ const TextEditor = () => {
         ],
       }),
     });
-  }, [jsonDefaults, jsonSchema]);
+  }, [jsonSchema]);
 
   React.useEffect(() => {
     const beforeunload = (e: BeforeUnloadEvent) => {

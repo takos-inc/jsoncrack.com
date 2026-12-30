@@ -25,6 +25,17 @@ const StyledFrame = styled.iframe`
   height: 420px;
 `;
 
+function CodePenExample(props: { title: string; src: string; loading: "lazy" | "eager" }) {
+  if (process.env.NEXT_PUBLIC_DISABLE_EXTERNAL_MODE === "true") {
+    return (
+      <Anchor href={props.src} target="_blank" rel="noopener noreferrer">
+        {props.title} on CodePen
+      </Anchor>
+    );
+  }
+  return <StyledFrame {...props} />;
+}
+
 const iframeExample = `<iframe
   id="json-crack-embed"
   src="https://jsoncrack.com/widget"
@@ -149,7 +160,7 @@ const Docs = () => {
                 withCopyButton
                 styles={{ codeHighlight: { borderRadius: 8 } }}
               />
-              <StyledFrame
+              <CodePenExample
                 title="Fetch from URL example"
                 src="https://codepen.io/AykutSarac/embed/KKBpWVR?default-tab=html%2Cresult"
                 loading="eager"
@@ -251,7 +262,7 @@ const Docs = () => {
                 </Table.Tbody>
               </Table>
 
-              <StyledFrame
+              <CodePenExample
                 title="Post message example"
                 src="https://codepen.io/AykutSarac/embed/rNrVyWP?default-tab=html%2Cresult"
                 loading="lazy"
@@ -262,7 +273,7 @@ const Docs = () => {
               <Title order={4} c="gray.8">
                 Sending Data on Page Load
               </Title>
-              <StyledFrame
+              <CodePenExample
                 title="On page load example"
                 src="https://codepen.io/AykutSarac/embed/QWBbpqx?default-tab=html%2Cresult"
                 loading="lazy"

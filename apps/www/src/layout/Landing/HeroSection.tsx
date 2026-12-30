@@ -1,14 +1,8 @@
 import React from "react";
-import { Oxygen } from "next/font/google";
 import Link from "next/link";
 import { Stack, Flex, Button } from "@mantine/core";
 import styled from "styled-components";
 import { FaChevronRight, FaGithub, FaStar } from "react-icons/fa6";
-
-const oxygen = Oxygen({
-  subsets: ["latin-ext"],
-  weight: ["700"],
-});
 
 const StyledHeroSection = styled.main`
   position: relative;
@@ -59,7 +53,7 @@ const StyledHeroTitle = styled.h1`
   width: fit-content;
   line-height: 1.15;
   max-width: 30rem;
-  font-family: ${oxygen.style.fontFamily};
+  font-family: Oxygen, sans-serif;
 
   @media only screen and (min-width: 576px) {
     font-size: 3.4rem;
@@ -113,10 +107,12 @@ export const HeroSection = ({ stars = 0 }) => {
               ta="left"
               leftSection={<FaGithub size="18" />}
               rightSection={
-                <Flex ml="sm" c="dimmed" align="center" gap="4">
-                  <FaStar />
-                  {stars.toLocaleString("en-US")}
-                </Flex>
+                stars > 0 && (
+                  <Flex ml="sm" c="dimmed" align="center" gap="4">
+                    <FaStar />
+                    {stars.toLocaleString("en-US")}
+                  </Flex>
+                )
               }
             >
               GitHub

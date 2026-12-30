@@ -47,7 +47,10 @@
     ],
     "overrides": {
       "html-to-image": "1.11.11",
-      "monaco-editor>dompurify": "^3.4.13"
+      "monaco-editor>dompurify": "3.5.2",
+      "brace-expansion@<1.1.21": "1.1.22",
+      "semver@>=7.0.0 <7.8.6": "7.8.6",
+      "source-map-js@<1.2.2": "1.2.2"
     }
   }
 }

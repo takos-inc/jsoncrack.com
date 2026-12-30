@@ -120,7 +120,7 @@ export const NotSupported = () => {
     <Overlay backgroundOpacity={0.6} color={darkmodeEnabled ? "#111" : "#e2f0f3"} blur="3" center>
       <CardWrapper data-dark={darkmodeEnabled}>
         <Stack align="center" gap="md">
-          <Image src="https://todiagram.com/logo.svg" alt="ToDiagram" w={48} h={48} />
+          <Image src="/assets/todiagram_logo.png" alt="ToDiagram" w={130} h={24} fit="contain" />
           <Badge variant="light" color="teal" size="sm" radius="sm">
             Upgrade Required
           </Badge>

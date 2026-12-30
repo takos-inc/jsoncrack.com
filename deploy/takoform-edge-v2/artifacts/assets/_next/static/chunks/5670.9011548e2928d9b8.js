@@ -1,0 +1,1 @@
+"use strict";(self.webpackChunk_N_E=self.webpackChunk_N_E||[]).push([[5670],{45670:(e,n,o)=>{o.r(n),o.d(n,{default:()=>u.Ay,jsonDefaults:()=>s.H});var u=o(15824);o(36710),o(27810),o(94508);var r=o(78599),s=o(8569);self.MonacoEnvironment={getWorker:(e,n)=>new Worker("json"===n?o.tu(new URL(o.p+o.u(2063),o.b)):o.tu(new URL(o.p+o.u(6856),o.b)))},u.wG.config({monaco:r})}}]);

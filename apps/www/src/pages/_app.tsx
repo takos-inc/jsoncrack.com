@@ -6,6 +6,8 @@ import "@mantine/core/styles.css";
 import { CodeHighlightAdapterProvider, createShikiAdapter } from "@mantine/code-highlight";
 import "@mantine/code-highlight/styles.css";
 import { ThemeProvider } from "styled-components";
+import "@fontsource-variable/inter/wght.css";
+import "@fontsource/oxygen/700.css";
 import "jsoncrack-react/style.css";
 import { SoftwareApplicationJsonLd } from "next-seo";
 import { generateDefaultSeo } from "next-seo/pages";
@@ -17,13 +19,25 @@ import { lightTheme } from "../constants/theme";
 import { smartColorSchemeManager } from "../lib/utils/mantineColorScheme";
 
 async function loadShiki() {
-  const { createHighlighter } = await import("shiki");
-  const shiki = await createHighlighter({
-    langs: ["typescript", "json", "go", "kotlin", "rust", "html", "bash", "javascript"],
+  // The full Shiki entry generates hundreds of unused assets for static hosts.
+  const [{ createHighlighterCore }, { createOnigurumaEngine }] = await Promise.all([
+    import("shiki/core"),
+    import("shiki/engine/oniguruma"),
+  ]);
+  return createHighlighterCore({
+    engine: createOnigurumaEngine(import("shiki/wasm")),
+    langs: [
+      import("shiki/langs/typescript.mjs"),
+      import("shiki/langs/json.mjs"),
+      import("shiki/langs/go.mjs"),
+      import("shiki/langs/kotlin.mjs"),
+      import("shiki/langs/rust.mjs"),
+      import("shiki/langs/html.mjs"),
+      import("shiki/langs/bash.mjs"),
+      import("shiki/langs/javascript.mjs"),
+    ],
     themes: [],
   });
-
-  return shiki;
 }
 
 const shikiAdapter = createShikiAdapter(loadShiki);
